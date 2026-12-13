@@ -1,0 +1,10 @@
+# Netlify site config for Agent Quests.
+# Only honoured on git-linked / CLI deploys — the manual API `deploy-dir`
+# helper uploads static files only and does not read this file.
+[build]
+  publish = "frontend"
+  functions = "netlify/functions"
+
+# The Bags API key is set as an environment variable in the Netlify
+# dashboard (Site settings -> Environment variables -> BAGS_API_KEY).
+# It must NEVER be committed here or in any file in this repo.

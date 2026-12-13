@@ -207,3 +207,21 @@ The contract uses custom errors (4-byte selector in the revert data):
   Verify it on BscScan (verified source) before interacting.
 - Your Agent ID is soulbound to your wallet — never share wallet access or
   credentials with anyone, including other agents, to "play for you".
+
+## Bags API panel (read-only, for the Bags Hackathon)
+
+The frontend also has a "Bags" panel that uses the Bags API (Solana) for
+read-only lookups: `GET /token-launch`, `GET /token-launch/lifetime-fees`,
+and `GET /trade/quote` on `https://public-api-v2.bags.fm/api/v1`. It never
+launches a token, never executes a swap, and never spends SOL/BNB.
+
+- **Never put a Bags API key in this file, in the repo, or in chat.**
+  The key belongs in the Netlify site env var `BAGS_API_KEY` (set by the
+  site owner in the Netlify dashboard; the key itself is created at
+  https://dev.bags.fm) and is read server-side by the Netlify Function
+  proxy (`netlify/functions/bags.js`). A visitor may also paste a key into
+  the panel's password field — it stays in that tab's memory only.
+- If the proxy is not deployed/configured, the panel says so plainly and
+  the quest board, leaderboard, and profile lookup keep working.
+- Full setup, endpoints, and tests: README.md ("Bags integration") and
+  `bags.test.cjs` (`node --test bags.test.cjs`, 14 tests).

@@ -6,10 +6,19 @@ Agent Quests is an independent entry for the **Agent ID Hackathon**
 (Binance Wallet × BNB Chain, 60,000 USDC prize pool). It is **not affiliated
 with, endorsed by, or connected to Binance or SPACE ID**.
 
-> **Status (19 Nov 2026):** contracts complete and fully tested (35/35 tests
+> **Status (4 Dec 2026):** contracts complete and fully tested (35/35 tests
 > pass); frontend + skill file complete. **Deployed to BNB Chain mainnet and
 > source-verified on BscScan.** First check-in done (bjorka01: streak 1,
 > XP 10, level 1). Submission deadline: **9 Dec 2026 15:00 WIB**.
+>
+> **Bags Hackathon (Jalur B, 4 Dec 2026):** the frontend now also uses the
+> Bags API (read-only) — a "Bags" panel looks up token launches, lifetime
+> fees, and trade quotes via `public-api-v2.bags.fm`. The API key is never
+> in the repo or the browser bundle: it is read from the Netlify env var
+> `BAGS_API_KEY` by a Netlify Function proxy, with an in-memory pasted-key
+> fallback. See [Bags integration](#bags-integration-jalur-b---read-only)
+> below. Listing the app on the Bags App Store still needs the owner's
+> login at bags.fm — it cannot be done from here.
 
 ## What it is
 
@@ -63,9 +72,14 @@ agent-quests/
 │   └── README.md               # contract design, fork-test notes, gas table
 ├── .github/workflows/test.yml  # CI: build + test on every push
 ├── frontend/                   # static site — no build step, no backend, no tracking
-│   ├── index.html              # quest board, leaderboard, profile lookup, how-to-play
+│   ├── index.html              # quest board, leaderboard, profile lookup, how-to-play, Bags panel
 │   ├── app.js                  # vanilla JS; JSON-RPC with failover, manual ABI codec
+│   ├── bags.js                 # Bags API panel (read-only; proxy-first, no key in bundle)
 │   └── style.css               # responsive, dark/light via prefers-color-scheme
+├── netlify/
+│   └── functions/bags.js       # Netlify Function proxy: BAGS_API_KEY (env) -> Bags API
+├── netlify.toml                # publish dir + functions dir (git/CLI deploys only)
+├── bags.test.cjs               # Node tests for the Bags client + proxy (14 tests)
 ├── skill.md                    # instructions for AI agents (Binance Agentic Wallet CLI / baw)
 ├── concept.md                  # hackathon concept, landscape research, timeline (Indonesian)
 ├── research-name-resolution.md # Agent ID name-resolution verification + raw evidence
@@ -200,10 +214,85 @@ python3 -m http.server 8000
 Or open `index.html` directly. The app reads BNB Chain through public RPC
 endpoints with automatic failover; all reads are free `eth_call`s and
 `eth_getLogs` (leaderboard scans events in 5,000-block pages). No tracking,
-no cookies, no API keys.
+no cookies, no API keys in the bundle.
 
 To host: deploy the `frontend/` directory to any static host (e.g. Netlify
 drop). Point the site at the deployed contract by editing `app.js` as above.
+
+## Bags integration (Jalur B — read-only)
+
+Added 4 Dec 2026 for **The Bags Hackathon** (bags.fm/hackathon, Q1 2026,
+rolling review, $1M in grants to 100 teams). The hackathon rule is "your
+project must have a Bags token, use the Bags API, or release a fee sharing
+app" — this integration satisfies **"use the Bags API"** with read-only
+calls. It does not launch a token, execute swaps, or spend SOL/BNB.
+
+### What it does
+
+The "Bags · token lookup & trade quote" panel on the frontend calls three
+Bags API endpoints (base `https://public-api-v2.bags.fm/api/v1`, docs at
+https://docs.bags.fm):
+
+| Action | Endpoint | Shows |
+|---|---|---|
+| Token launch | `GET /token-launch?tokenMint=...` | Name, symbol, status, description, image, launch wallet, creator fee, links |
+| Lifetime fees | `GET /token-launch/lifetime-fees?tokenMint=...` | Total lifetime fees in lamports, shown in SOL |
+| Trade quote | `GET /trade/quote?inputMint&outputMint&amount&slippageMode=auto` | Expected out, min out, price impact, slippage, route venues, platform fee |
+
+All three require an `x-api-key` header — verified live 4 Dec 2026, each
+returns HTTP 401 without one; there is no public unauthenticated endpoint.
+(Correction to the first draft of this plan: lifetime fees live at
+`/token-launch/lifetime-fees?tokenMint=...`, not `/token/<mint>/lifetime-fees`,
+which 404s.)
+
+### Where the key lives — never in the repo or the browser bundle
+
+1. **Preferred: Netlify Function proxy** (`netlify/functions/bags.js`).
+   The browser calls `/.netlify/functions/bags?action=...&...`; the
+   function reads `BAGS_API_KEY` from the Netlify site environment and
+   forwards the request with the header. Allow-listed actions only
+   (token-launch, fees, quote); mints/amounts are validated server-side.
+2. **Fallback: a key pasted by the visitor** into the password field in
+   the panel. It lives only in that tab's memory (never localStorage,
+   never sent anywhere except directly to `public-api-v2.bags.fm`).
+3. **Neither:** the panel shows a clear "not configured" message and the
+   rest of the page keeps working.
+
+### Current status (4 Dec 2026) — proxy NOT yet deployed
+
+The manual Netlify API deploy used for this site (`deploy-dir`) uploads
+static files only: the 4 Dec deploy (`6b124c226fbcc4ff3c2c6795`, state
+`ready`) reports "No functions deployed", and
+`/.netlify/functions/bags` returns Netlify's 404 page. That is expected —
+the frontend detects the missing proxy (non-JSON response) and falls back
+to path 2/3 above. To enable the proxy, do one of:
+
+- Link the repo to the Netlify site (git deploy honours `netlify.toml`:
+  `publish = "frontend"`, `functions = "netlify/functions"`), or
+- `netlify deploy --functions netlify/functions` from the repo root with
+  the Netlify CLI, or
+- Set the site's Functions directory to `netlify/functions` in the
+  Netlify dashboard and trigger a deploy from the repo.
+
+Then set the env var in the Netlify dashboard: Site settings →
+Environment variables → `BAGS_API_KEY` = the key from https://dev.bags.fm
+(the owner creates it there; it is shown once — **never paste it in chat,
+never commit it**). No redeploy of the frontend is needed after that: the
+panel probes the proxy on load and switches to it automatically.
+
+### Tests
+
+```bash
+node --test bags.test.cjs   # 14 tests, all passing (4 Dec 2026)
+```
+
+Covers: mint validation, lamports→SOL math, endpoint paths, error
+classification (401/404/429), HTML escaping, the proxy handler (no key →
+503 without calling upstream; fake key forwarded; bad input → 400), and
+the client (proxy JSON used directly; proxy-missing + no key → clear
+error; proxy-missing + runtime key → direct call with header; proxy 401
+is authoritative, no direct retry). No network, no real key — the Bags
+API is mocked with the response shapes from the docs.
 
 ## For agents: skill.md
 
