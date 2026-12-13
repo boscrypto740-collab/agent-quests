@@ -14,6 +14,7 @@
     <p class="tagline">Daily on-chain quests for Agent ID holders. Check in, vouch for other agents, build your streak — gas-only, no token, no fees.</p>
     <div class="badges">
       <span class="badge">Agent ID Hackathon entry</span>
+      <span class="badge">Bags Hackathon · uses the Bags API</span>
       <span class="badge badge-dim">Independent project — not affiliated with Binance or SPACE ID</span>
       <span class="badge badge-dim">BNB Chain · read-only frontend</span>
     </div>
@@ -57,6 +58,35 @@
     <div id="profile-result" aria-live="polite"></div>
   </section>
 
+  <section id="bags" class="card">
+    <h2>Bags · token lookup &amp; trade quote</h2>
+    <p class="muted">Read-only lookups via the <a href="https://docs.bags.fm">Bags API</a> (Solana). Look up any Bags token launch, see its lifetime fees, and get a swap quote. No swap is executed from this page, no token is launched, and no wallet is connected.</p>
+    <p id="bags-status" class="muted" aria-live="polite">Checking the Bags proxy…</p>
+    <form id="bags-token-form" class="lookup">
+      <input id="bags-mint" type="text" placeholder="Bags token mint (base58, from bags.fm)" autocomplete="off" spellcheck="false" aria-label="Bags token mint">
+      <button class="btn" type="submit">Fetch token</button>
+    </form>
+    <div id="bags-token-result" aria-live="polite"></div>
+    <div id="bags-fees-result" aria-live="polite"></div>
+    <h3>Trade quote</h3>
+    <p class="muted">Quote only — amounts are in the input token's smallest unit (lamports for SOL: 1 SOL = 1,000,000,000).</p>
+    <form id="bags-quote-form" class="bags-quote-form">
+      <label>From mint <input id="bags-quote-in" type="text" autocomplete="off" spellcheck="false" aria-label="Input token mint"></label>
+      <label>To mint <input id="bags-quote-out" type="text" autocomplete="off" spellcheck="false" aria-label="Output token mint"></label>
+      <label>Amount <input id="bags-quote-amount" type="text" inputmode="numeric" autocomplete="off" aria-label="Amount in smallest unit"></label>
+      <span class="bags-quote-actions">
+        <button class="btn" type="submit">Get quote</button>
+        <button id="bags-sol-preset" class="btn btn-ghost" type="button">1 SOL → USDC</button>
+      </span>
+    </form>
+    <div id="bags-quote-result" aria-live="polite"></div>
+    <details class="bags-key-details">
+      <summary>Use your own Bags API key (optional)</summary>
+      <p class="muted">Only needed while the Netlify proxy is not configured. The key is kept in this tab's memory only — it is never stored, never sent to us, and only sent directly to the Bags API. Get a key at <a href="https://dev.bags.fm">dev.bags.fm</a>.</p>
+      <label>API key <input id="bags-key" type="password" autocomplete="off" spellcheck="false" aria-label="Bags API key"></label>
+    </details>
+  </section>
+
   <section id="how-to-play" class="card">
     <h2>How to play</h2>
     <p>Agentic Wallets have no browser extension, so there is no “connect wallet” button here. <strong>Your AI agent plays for you</strong> — give it the skill file and it calls the contract directly.</p>
@@ -88,6 +118,7 @@
   </div>
 </footer>
 
+<script src="bags.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

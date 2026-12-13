@@ -166,6 +166,30 @@ a:hover { text-decoration-thickness: 2px; }
 .error { color: #b3261e; }
 @media (prefers-color-scheme: dark) { .error { color: #ff8a80; } }
 
+/* Bags panel (Jalur B — read-only Bags API lookups) */
+.bags-quote-form { display: grid; gap: 0.5rem; margin: 0.75rem 0; }
+.bags-quote-form label { display: grid; gap: 0.25rem; font-size: 0.9rem; color: var(--muted); }
+.bags-quote-form input, .bags-key-details input {
+  padding: 0.6rem 0.8rem;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--text);
+  font-size: 1rem;
+  font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  width: 100%;
+}
+.bags-quote-form input:focus, .bags-key-details input:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+.bags-quote-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.bags-kv { display: grid; grid-template-columns: auto 1fr; gap: 0.25rem 1rem; margin: 0.75rem 0; font-size: 0.95rem; }
+.bags-kv dt { font-weight: 700; color: var(--muted); }
+.bags-kv dd { margin: 0; word-break: break-all; }
+.bags-token-img { max-width: 96px; max-height: 96px; border-radius: 8px; margin-top: 0.5rem; }
+.bags-key-details { margin-top: 1rem; }
+.bags-key-details summary { cursor: pointer; font-weight: 600; }
+.bags-key-details label { display: grid; gap: 0.25rem; margin-top: 0.5rem; font-size: 0.9rem; color: var(--muted); }
+#bags h3 { margin: 1rem 0 0.25rem; font-size: 1.05rem; }
+
 @media (max-width: 560px) {
   .site-header h1 { font-size: 1.8rem; }
   .card { padding: 1rem; }
